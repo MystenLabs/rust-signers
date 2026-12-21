@@ -24,7 +24,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Pin ubuntu-24.04 to avoid ubuntu-26.04's default AVX/AVX2 C flags
+          # breaking mysten-mldsa-native-rs (and keep older glibc compatibility).
+          - os: ubuntu-24.04
             target: x86_64-unknown-linux-gnu
             suffix: linux-x86_64
           - os: windows-latest

@@ -7,7 +7,9 @@ on:
 jobs:
   check:
     name: Checks
-    runs-on: ubuntu-latest
+    # Pin ubuntu-24.04: ubuntu-26.04 enables x86-64-v3 (AVX/AVX2) by default in GCC,
+    # which mysten-mldsa-native-rs rejects when building its portable C fallback.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
