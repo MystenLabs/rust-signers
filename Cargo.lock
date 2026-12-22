@@ -3764,7 +3764,7 @@ dependencies = [
 
 [[package]]
 name = "ledger-signer"
-version = "0.1.1"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
@@ -6407,7 +6407,7 @@ dependencies = [
 
 [[package]]
 name = "signer-types"
-version = "0.1.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -8368,7 +8368,7 @@ dependencies = [
 
 [[package]]
 name = "yubikey-signer"
-version = "0.2.0"
+version = "0.4.0"
 dependencies = [
  "bcs 0.2.2",
  "clap",

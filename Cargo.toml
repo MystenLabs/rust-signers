@@ -6,6 +6,9 @@ members = [
     "types",
 ]
 
+[workspace.package]
+version = "0.4.0"
+
 [workspace.dependencies]
 anyhow = "1"
 bcs = "0.2.2"
