@@ -147,10 +147,15 @@ impl From<ledger_lib::Error> for AppError {
     fn from(err: ledger_lib::Error) -> Self {
         match &err {
             ledger_lib::Error::Hid(_) => AppError::DeviceNotFound,
-            ledger_lib::Error::Tcp(_) => AppError::DeviceConnection(err.to_string()),
-            ledger_lib::Error::Ble(_) => AppError::DeviceConnection(err.to_string()),
-            ledger_lib::Error::UnknownModel(model) => {
-                AppError::Internal(format!("Unknown Ledger model: {model}"))
+            ledger_lib::Error::Tcp(_)
+            | ledger_lib::Error::Ble(_)
+            | ledger_lib::Error::Closed
+            | ledger_lib::Error::CannotReadBleDeviceProperties
+            | ledger_lib::Error::CannotFindBleDeviceSpecs
+            | ledger_lib::Error::NotConnectedAfterSuccessfulBleConnect
+            | ledger_lib::Error::MissingReadOrWriteBleCharacteristics
+            | ledger_lib::Error::UnexpectedMtuResponse => {
+                AppError::DeviceConnection(err.to_string())
             }
             ledger_lib::Error::NoDevices => AppError::DeviceNotFound,
             ledger_lib::Error::InvalidDeviceIndex(index) => {
@@ -159,18 +164,29 @@ impl From<ledger_lib::Error> for AppError {
             ledger_lib::Error::Apdu(apdu_err) => {
                 AppError::SerializationError(format!("APDU encode/decode error: {apdu_err}"))
             }
-            ledger_lib::Error::Response(status, message) => AppError::ApduError {
+            ledger_lib::Error::Status(status) => AppError::ApduError {
                 status: *status as u16,
-                message: format!("Response error 0x{message:02x}"),
+                message: status.to_string(),
+            },
+            ledger_lib::Error::UnknownStatus(hi, lo) => AppError::ApduError {
+                status: u16::from_be_bytes([*hi, *lo]),
+                message: format!("Response error 0x{hi:02x}{lo:02x}"),
             },
             ledger_lib::Error::Timeout => AppError::DeviceTimeout,
-            ledger_lib::Error::UnexpectedResponse => {
+            ledger_lib::Error::EmptyResponse | ledger_lib::Error::UnexpectedResponse => {
                 AppError::DeviceConnection("Unexpected response from Ledger device".to_string())
             }
             ledger_lib::Error::DeviceInUse => {
                 AppError::DeviceConnection("Device is already in use".to_string())
             }
-            ledger_lib::Error::Unknown => AppError::Internal("Unknown Ledger error".to_string()),
+            ledger_lib::Error::ApduSentToUnknownDeviceHandle
+            | ledger_lib::Error::RequestChannelClosed
+            | ledger_lib::Error::RequestResponseChannelClosed
+            | ledger_lib::Error::UnexpectedResponseWhileListingDevices
+            | ledger_lib::Error::UnexpectedResponseWhileConnecting
+            | ledger_lib::Error::UnexpectedResponseWhileExchangingData => {
+                AppError::Internal(err.to_string())
+            }
         }
     }
 }

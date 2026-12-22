@@ -37,3 +37,9 @@ spki = "0.7.3"
 mockall = "0.14.0"
 serial_test = "3.3.1"
 tc = { version = "0.1.0" } # Assumed if needed later, but not present currently
+
+# Patch ledger-lib/ledger-proto from upstream main until a stable-compatible
+# release (> 0.1.0, without #![feature(negative_impls)]) is published to crates.io.
+[patch.crates-io]
+ledger-lib = { git = "https://github.com/ledger-community/rust-ledger.git", rev = "5dc4298cac0c3e42861d22dd9c44645cc6cc9179" }
+ledger-proto = { git = "https://github.com/ledger-community/rust-ledger.git", rev = "5dc4298cac0c3e42861d22dd9c44645cc6cc9179" }
