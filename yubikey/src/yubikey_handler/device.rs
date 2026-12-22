@@ -5,6 +5,7 @@ use fastcrypto::encoding::{Base64, Encoding, Hex};
 use fastcrypto::hash::{Blake2b256, HashFunction, Sha256};
 use fastcrypto::secp256r1::Secp256r1PublicKey;
 use fastcrypto::traits::ToFromBytes;
+use p256::elliptic_curve::sec1::ToSec1Point;
 use shared_crypto::intent::{Intent, IntentMessage};
 use signer_types::*;
 use sui_types::crypto::SignatureScheme;
@@ -99,12 +100,10 @@ impl SmartCard for RealSmartCard {
         )?;
 
         // 2. Derive public key to return
-        use p256::elliptic_curve::sec1::ToEncodedPoint;
-
         let secret_key =
             p256::SecretKey::from_slice(key_data).map_err(|_| SignerError::KeyImportFailed)?;
         let public_key_obj = secret_key.public_key();
-        let public_key_bytes = public_key_obj.to_encoded_point(false).as_bytes().to_vec();
+        let public_key_bytes = public_key_obj.to_sec1_point(false).as_bytes().to_vec();
 
         Ok(GeneratedKeyInfo {
             public_key: public_key_bytes,
@@ -189,7 +188,7 @@ impl YubiKeyHandler {
 
         let vk = p256::ecdsa::VerifyingKey::from_sec1_bytes(&key_info.public_key)
             .expect("ecdsa key expected");
-        let binding = vk.to_encoded_point(true);
+        let binding = vk.to_sec1_point(true);
         let pk_bytes = binding.as_bytes();
         if self.verbose {
             info!("Public key bytes: {:?}", pk_bytes);
@@ -237,7 +236,7 @@ impl YubiKeyHandler {
 
         let vk = p256::ecdsa::VerifyingKey::from_sec1_bytes(&key_info.public_key)
             .expect("ecdsa key expected");
-        let binding = vk.to_encoded_point(true);
+        let binding = vk.to_sec1_point(true);
         let pk_bytes = binding.as_bytes();
         if self.verbose {
             info!("Public key bytes: {:?}", pk_bytes);
@@ -268,7 +267,7 @@ impl YubiKeyHandler {
 
         let vk = p256::ecdsa::VerifyingKey::from_sec1_bytes(&metadata.public_key)
             .expect("ecdsa key expected");
-        let binding = vk.to_encoded_point(true);
+        let binding = vk.to_sec1_point(true);
         let pk_bytes = binding.as_bytes();
 
         let secp_pk = Secp256r1PublicKey::from_bytes(pk_bytes).unwrap();
@@ -305,7 +304,7 @@ impl YubiKeyHandler {
 
         let vk = p256::ecdsa::VerifyingKey::from_sec1_bytes(&metadata.public_key)
             .expect("ecdsa key expected");
-        let binding = vk.to_encoded_point(true);
+        let binding = vk.to_sec1_point(true);
         let pk_bytes = binding.as_bytes();
 
         let msg: TransactionData =
@@ -342,7 +341,7 @@ impl YubiKeyHandler {
         output.extend(&sig_bytes[&sig_bytes.len() - 32..]);
 
         let sig = p256::ecdsa::Signature::from_slice(&output).unwrap();
-        let normalized_sig = sig.normalize_s().unwrap_or(sig);
+        let normalized_sig = sig.normalize_s();
 
         let mut flag = vec![SignatureScheme::Secp256r1.flag()];
         flag.extend(normalized_sig.to_bytes());
