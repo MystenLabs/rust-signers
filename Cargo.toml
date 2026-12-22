@@ -24,7 +24,7 @@ shared-crypto = { git = "https://github.com/MystenLabs/sui", branch = "main" }
 signer-types = { path = "types" }
 slip10_ed25519 = "0.1.3"
 sui-keys = { git = "https://github.com/MystenLabs/sui", branch = "main" }
-sui-sdk-types = { version = "0.0.6", features = ["hash", "serde"] }
+sui-sdk-types = { version = "0.5.0", features = ["hash", "serde"] }
 sui-types = { git = "https://github.com/MystenLabs/sui", branch = "main" }
 thiserror = "2.0"
 tiny-bip39 = "1.0.0"

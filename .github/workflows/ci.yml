@@ -7,16 +7,17 @@ on:
 jobs:
   check:
     name: Checks
-    runs-on: ubuntu-latest
+    # Pin ubuntu-24.04: ubuntu-26.04 enables x86-64-v3 (AVX/AVX2) by default in GCC,
+    # which mysten-mldsa-native-rs rejects when building its portable C fallback.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
       - name: Install dependencies (Linux)
         if: runner.os == 'Linux'
-        uses: awalsh128/cache-apt-pkgs-action@v1
-        with:
-          packages: libpcsclite-dev libudev-dev libdbus-1-dev libusb-1.0-0-dev pkg-config
-          version: 1.0
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpcsclite-dev libudev-dev libdbus-1-dev libusb-1.0-0-dev pkg-config
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@nightly
