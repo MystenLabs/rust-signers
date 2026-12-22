@@ -1,6 +1,5 @@
 use crate::SignerError;
 pub use device::YubiKeyHandler;
-use mockall::automock;
 use std::env;
 use yubikey::piv::AlgorithmId;
 use yubikey::piv::RetiredSlotId;
@@ -19,7 +18,7 @@ pub struct GeneratedKeyInfo {
     pub public_key: Vec<u8>,
 }
 
-#[automock]
+#[cfg_attr(test, mockall::automock)]
 pub trait SmartCard {
     fn authenticate(&mut self, key: MgmKey) -> Result<(), SignerError>;
     fn metadata(&mut self, slot: SlotId) -> Result<DeviceMetadata, SignerError>;

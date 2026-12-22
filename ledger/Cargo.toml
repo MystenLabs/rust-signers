@@ -4,17 +4,16 @@ version = "0.1.1"
 edition = "2024"
 
 [dependencies]
-anyhow = "1"
-bcs = "0.1.6"
+anyhow = { workspace = true }
 base64 = "0.22.1"
 hex = "0.4.3"
 ledger-lib = "0.1.0"
-serde = { version = "1", features = ["derive"] }
-serde_json = "1.0.141"
-sha2 = "0.10"
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
 sui-sdk-types = { workspace = true }
 tokio = { version = "1", features = ["full"] }
-signer-types = { path = "../types" }
+signer-types = { workspace = true }
 
 [dev-dependencies]
 lazy_static = "1.5"
